@@ -1,0 +1,223 @@
+package com.example.student_registration_application;
+
+import android.app.DatePickerDialog;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.*;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.Calendar;
+import java.util.Locale;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText name, roll, email, pass, age, dob, addr;
+    RadioGroup rg;
+    Spinner course;
+    Button btnsbt;
+    TextView res;
+    LinearLayout resultCard;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        // Connect XML components with Java
+        name = findViewById(R.id.name);
+        roll = findViewById(R.id.roll);
+        email = findViewById(R.id.email);
+        pass = findViewById(R.id.pass);
+        age = findViewById(R.id.age);
+        dob = findViewById(R.id.dob);
+        addr = findViewById(R.id.addr);
+
+        rg = findViewById(R.id.rg);
+        course = findViewById(R.id.course);
+        btnsbt = findViewById(R.id.btnsbt);
+        res = findViewById(R.id.res);
+        resultCard = findViewById(R.id.resultCard);
+
+        // Course Spinner
+        String[] courses = {
+                "Select Course",
+                "BCA",
+                "BBA",
+                "BSc",
+                "BCom",
+                "BA",
+                "MCA",
+                "MBA"
+        };
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                courses
+        );
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        course.setAdapter(adapter);
+
+        // Date of Birth Picker
+        dob.setOnClickListener(v -> {
+
+            Calendar calendar = Calendar.getInstance();
+
+            int year = calendar.get(Calendar.YEAR);
+            int month = calendar.get(Calendar.MONTH);
+            int day = calendar.get(Calendar.DAY_OF_MONTH);
+
+            DatePickerDialog datePicker = new DatePickerDialog(
+                    MainActivity.this,
+                    (view, selectedYear, selectedMonth, selectedDay) -> {
+
+                        String date = String.format(
+                                Locale.getDefault(),
+                                "%02d/%02d/%04d",
+                                selectedDay,
+                                selectedMonth + 1,
+                                selectedYear
+                        );
+
+                        dob.setText(date);
+                    },
+                    year, month, day
+            );
+
+            // Prevent selecting a future date
+            datePicker.getDatePicker().setMaxDate(
+                    System.currentTimeMillis()
+            );
+
+            datePicker.show();
+        });
+
+        // Register Button
+        btnsbt.setOnClickListener(v -> {
+
+            // Read user input
+            String studentName = name.getText().toString().trim();
+            String rollNo = roll.getText().toString().trim();
+            String emailId = email.getText().toString().trim();
+            String password = pass.getText().toString().trim();
+            String studentAge = age.getText().toString().trim();
+            String birthDate = dob.getText().toString().trim();
+            String address = addr.getText().toString().trim();
+
+            // Name validation
+            if (studentName.isEmpty()) {
+                name.setError("Enter student name");
+                name.requestFocus();
+                return;
+            }
+
+            // Roll number validation
+            if (rollNo.isEmpty()) {
+                roll.setError("Enter roll number");
+                roll.requestFocus();
+                return;
+            }
+
+            // Email validation
+            if (!android.util.Patterns.EMAIL_ADDRESS
+                    .matcher(emailId).matches()) {
+                email.setError("Enter valid email");
+                email.requestFocus();
+                return;
+            }
+
+            // Password validation
+            if (password.length() < 6) {
+                pass.setError("Password must contain at least 6 characters");
+                pass.requestFocus();
+                return;
+            }
+
+            // Gender validation
+            int selectedId = rg.getCheckedRadioButtonId();
+
+            if (selectedId == -1) {
+                Toast.makeText(
+                        this,
+                        "Please select gender",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+
+            RadioButton selectedGender = findViewById(selectedId);
+            String gender = selectedGender.getText().toString();
+
+            // Age validation
+            int ageValue;
+
+            try {
+                ageValue = Integer.parseInt(studentAge);
+            } catch (NumberFormatException e) {
+                age.setError("Enter a valid age");
+                age.requestFocus();
+                return;
+            }
+
+            if (ageValue <= 0 || ageValue > 120) {
+                age.setError("Age must be between 1 and 120");
+                age.requestFocus();
+                return;
+            }
+
+            // Date validation
+            if (birthDate.isEmpty()) {
+                dob.setError("Select date of birth");
+                dob.requestFocus();
+                return;
+            }
+
+            // Course validation
+            if (course.getSelectedItemPosition() == 0) {
+                Toast.makeText(
+                        this,
+                        "Please select a course",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+
+            String selectedCourse =
+                    course.getSelectedItem().toString();
+
+            // Address validation
+            if (address.isEmpty()) {
+                addr.setError("Enter address");
+                addr.requestFocus();
+                return;
+            }
+
+            // Combine student details
+            String details =
+                    "Name       : " + studentName +
+                            "\nRoll No.   : " + rollNo +
+                            "\nEmail      : " + emailId +
+                            "\nGender     : " + gender +
+                            "\nAge        : " + studentAge +
+                            "\nDOB        : " + birthDate +
+                            "\nCourse     : " + selectedCourse +
+                            "\nAddress    : " + address;
+
+            // Display registration result
+            res.setText(details);
+
+            resultCard.setVisibility(View.VISIBLE);
+
+            Toast.makeText(
+                    this,
+                    "Registration Successful!",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
+    }
+}
